@@ -1,9 +1,36 @@
 import * as fs from 'fs'
 import * as path from 'path'
-import { WorkCenter, WorkOrder, Shift, ManufacturingOrder } from './types'
+import { DateTime } from 'luxon'
+import { WorkCenter, WorkOrder, Shift, ManufacturingOrder, MaintenanceWindow } from './types'
 
 const OUTPUT_FILE = path.join(__dirname, '../scenarios/generated_large.json')
 const TARGET_WORK_ORDERS = 5000
+
+// Helper to generate random maintenance windows between 2026 and 2030
+const generateMaintenanceWindows = (): MaintenanceWindow[] => {
+    const windows: MaintenanceWindow[] = [];
+    let currentDate = DateTime.fromISO('2026-03-01T00:00:00.000Z');
+    const endDate = DateTime.fromISO('2030-01-01T00:00:00.000Z');
+
+    while (currentDate < endDate) {
+        // Schedule maintenance roughly every 3-6 months
+        const daysToAdd = Math.floor(Math.random() * (180 - 90 + 1) + 90);
+        currentDate = currentDate.plus({ days: daysToAdd });
+
+        // Maintenance duration 4-8 hours
+        const durationHours = Math.floor(Math.random() * (8 - 4 + 1) + 4);
+        
+        // Ensure it starts during the day roughly
+        currentDate = currentDate.set({ hour: 9, minute: 0, second: 0, millisecond: 0 });
+
+        windows.push({
+            startDate: currentDate.toISO()!,
+            endDate: currentDate.plus({ hours: durationHours }).toISO()!,
+            reason: "Scheduled Maintenance"
+        });
+    }
+    return windows;
+};
 
 // 1. Create Work Centers
 const workCenters: WorkCenter[] = [
@@ -19,7 +46,7 @@ const workCenters: WorkCenter[] = [
         { dayOfWeek: 4, startHour: 8, endHour: 16 },
         { dayOfWeek: 5, startHour: 8, endHour: 16 },
       ],
-      maintenanceWindows: [],
+      maintenanceWindows: generateMaintenanceWindows(),
     },
   },
   {
@@ -34,7 +61,7 @@ const workCenters: WorkCenter[] = [
         { dayOfWeek: 4, startHour: 9, endHour: 17 },
         { dayOfWeek: 5, startHour: 9, endHour: 17 },
       ],
-      maintenanceWindows: [],
+      maintenanceWindows: generateMaintenanceWindows(),
     },
   },
   {
@@ -49,7 +76,7 @@ const workCenters: WorkCenter[] = [
         { dayOfWeek: 4, startHour: 6, endHour: 14 },
         { dayOfWeek: 5, startHour: 6, endHour: 14 },
       ],
-      maintenanceWindows: [], // Add some maintenance later?
+      maintenanceWindows: generateMaintenanceWindows(),
     },
   },
   {
@@ -64,10 +91,11 @@ const workCenters: WorkCenter[] = [
         { dayOfWeek: 4, startHour: 8, endHour: 18 },
         { dayOfWeek: 5, startHour: 8, endHour: 12 },
       ],
-      maintenanceWindows: [],
+      maintenanceWindows: generateMaintenanceWindows(),
     },
   },
 ]
+
 
 // Helper to get random int
 const randomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1) + min)

@@ -2,8 +2,13 @@ import { ReflowService } from './services/ReflowService'
 import { readFileSync } from 'fs'
 import { WorkOrder, WorkCenter, ManufacturingOrder } from './types'
 
+// Instantiate the core service
 const service = new ReflowService()
 
+/**
+ * Simply passes a data file to the main ReflowService.
+ * Reads the JSON, processes it, and prints the results/metrics.
+ */
 const runScenario = (filePath: string) => {
   console.log(`\n--- Running Scenario: ${filePath} ---`)
   const raw = readFileSync(filePath, 'utf-8')
@@ -17,6 +22,8 @@ const runScenario = (filePath: string) => {
     })
 
     console.log('Updated Schedule:')
+
+    // Helper to print first/last 10 items for large datasets to avoid terminal spam
     if (result.updatedWorkOrders.length > 50) {
       console.log(`(Showing first 10 and last 10 of ${result.updatedWorkOrders.length} orders)`)
       result.updatedWorkOrders.slice(0, 10).forEach((wo) => {

@@ -53,6 +53,32 @@ npm test
 *   `scenarios/`: JSON data files for demonstration.
 *   `tests/`: Jest unit tests.
 
+## Big Picture of How This All Works
+This is a high-level overview of where the data flows through the system's code:
+ReflowService -> ConstraintChecker -> TimeService -> ReflowService
+
+1.  **Sanity Check** (`ConstraintChecker.validateInput`)
+    *   First, in the data, we make sure the input `WorkOrder[]` isn't broken. Are there tasks that depend on themselves (Cyclic Dependency)? Are there tasks with negative `durationMinutes`? If so, we bail out early.
+
+2.  **Sort the Mess** (`ConstraintChecker.getTopologicalSort`)
+    *   We figure out which jobs *must* happen first.
+    *   If two jobs can happen at the same time, we pick the "heavier" one first (`calculatePriorityScores`), based on how many downstream orders depend on it.
+
+3.  **Find a Spot** (`ReflowService.reflow`)
+    *   We take the first job and ask: "When is the machine free?" and "When are the parent `dependsOnWorkOrderIds` done?"
+    *   We pick the later of those two times. That's our tentative `actualStart` time.
+
+4.  **Check the Clock** (`TimeService.calculateEndDate`)
+    *   This is the tricky part. We walk through the calendar.
+    *   Is it 2 AM? **Skip** to 8 AM (`findNextWorkingMinute`).
+    *   Is it Sunday? **Skip** to Monday.
+    *   Is the machine broken (`MaintenanceWindow`)? **Skip** until it's fixed.
+    *   We keep walking until we've logged enough "working minutes" to finish the job.
+
+5.  **Save & Repeat**
+    *   We lock in that time slot, mark the machine as busy, and move to the next job in the sorted list.
+
+
 ## Bonus Features Implemented
 
 *   ✅ **DAG Implementation**: Topological sort with cycle detection.

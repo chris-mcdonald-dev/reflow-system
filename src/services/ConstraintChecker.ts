@@ -1,6 +1,16 @@
 import { WorkOrder, WorkCenter, ManufacturingOrder } from '../types'
 
+/**
+ * Validates data and organizes the order of operations.
+ * This is where we make sure the input isn't garbage and figure out
+ * which orders need to run first.
+ */
 export class ConstraintChecker {
+  /**
+   * Checks the basics.
+   * Do the orders have positive durations? Are there duplicates?
+   * Do the dependencies actually exist?
+   */
   public validateInput(workOrders: WorkOrder[], workCenters: WorkCenter[], manufacturingOrders: ManufacturingOrder[]): void {
     // 1. Basic sanity checks
     workOrders.forEach((wo) => {
@@ -31,6 +41,10 @@ export class ConstraintChecker {
     })
   }
 
+  /**
+   * Sorts the work orders so that parents always come before children.
+   * Also checks for infinite loops (circular dependencies).
+   */
   public getTopologicalSort(workOrders: WorkOrder[]): WorkOrder[] {
     const visited = new Set<string>()
     const tempVisited = new Set<string>() // For cycle detection
@@ -68,6 +82,10 @@ export class ConstraintChecker {
     return sorted
   }
 
+  /**
+   * Figures out which orders are most critical.
+   * If an order has a ton of other orders waiting on it, we give it a higher score.
+   */
   public calculatePriorityScores(workOrders: WorkOrder[]): WorkOrder[] {
     // Calculate number of descendants for each node to assign priority
     // Score = (Descendants * 10) + (DurationHours)
