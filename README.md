@@ -20,13 +20,23 @@ A robust production scheduler built with TypeScript that intelligently reschedul
 ```bash
 npm install
 ```
+### Quick & Easy Visualization of the Scheduling
+Running a simple frontend and backend server is easier to visualize the scheduling:
+```bash
+npm run server
+```
+Then in another terminal:
+```bash
+cd client
+npm install
+npm run dev
+```
 
-### Running Scenarios
+### Running Scenarios by Hand
 Execute the sample scenarios:
 ```bash
 npm start
 ```
-(This runs `npx ts-node src/index.ts`)
 
 ### Running Tests
 Run the automated test suite:
@@ -81,7 +91,7 @@ ReflowService -> ConstraintChecker -> TimeService -> ReflowService
 
 ## Bonus Features Implemented
 
-*   ✅ **DAG Implementation**: Topological sort with cycle detection.
-*   ✅ **Automated Test Suite**: Jest tests for core logic and edge cases.
-*   ✅ **Setup Time Handling**: `setupTimeMinutes` is included in duration calculations.
-*   ✅ **Optimization Metrics**: Calculates Total Delay and Affected Work Orders count.
+**DAG Implementation**: Topological sort with cycle detection.
+**Automated Test Suite**: Jest tests for core logic and edge cases.
+**Setup Time Handling**: `setupTimeMinutes` is included in duration calculations.
+**Optimization Metrics**: Calculates Total Delay and Affected Work Orders count.

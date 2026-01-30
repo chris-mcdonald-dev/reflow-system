@@ -50,11 +50,14 @@ describe('ReflowService', () => {
     // A -> B.
     // A takes 1 hour. Starts Mon 9am.
     // B takes 1 hour. Must start after A.
+    // A gets delayed by 1 hour (total 2 hours).
+    // Expect B to correctly adjust and start after A ends.
 
     const wc1 = createWorkCenter('WC1', standardShifts)
 
     const orderA = createOrder('A', 'WC1', '2023-10-02T09:00:00.000Z', 60, []) // Mon Oct 2
-    const orderB = createOrder('B', 'WC1', '2023-10-02T09:00:00.000Z', 60, ['A']) // Intentionally bad start
+    orderA.data.durationMinutes += 60 // A gets delayed 1 hour
+    const orderB = createOrder('B', 'WC1', '2023-10-02T10:00:00.000Z', 60, ['A']) // Intentionally bad start
 
     const result = service.reflow({
       workOrders: [orderA, orderB],
@@ -66,12 +69,12 @@ describe('ReflowService', () => {
     const newB = result.updatedWorkOrders.find((o) => o.docId === 'B')!
 
     expect(newA.data.startDate).toBe('2023-10-02T09:00:00.000Z')
-    // A ends at 10:00
-    expect(DateTime.fromISO(newA.data.endDate).toFormat('HH:mm')).toBe('10:00')
+    // A ends at 11:00
+    expect(DateTime.fromISO(newA.data.endDate).toFormat('HH:mm')).toBe('11:00')
 
-    // B must start at 10:00 (after A)
-    expect(newB.data.startDate).toBe('2023-10-02T10:00:00.000Z')
-    expect(DateTime.fromISO(newB.data.endDate).toFormat('HH:mm')).toBe('11:00')
+    // B must start at 11:00 (after A)
+    expect(newB.data.startDate).toBe('2023-10-02T11:00:00.000Z')
+    expect(DateTime.fromISO(newB.data.endDate).toFormat('HH:mm')).toBe('12:00')
   })
 
   test('Scenario 2: Shift Boundary Crossing', () => {

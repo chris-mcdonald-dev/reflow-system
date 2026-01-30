@@ -2,7 +2,8 @@
   "scripts": {
     "test": "jest",
     "start": "npx ts-node src/index.ts",
-    "server": "npx ts-node src/server.ts"
+    "server": "npx ts-node src/server.ts",
+    "generate": "npx ts-node src/generateMockData.ts"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

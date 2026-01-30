@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
-import { Timeline } from './components/Timeline'
+import Timeline from './components/Timeline'
 import { WorkCenter, WorkOrder } from './types'
 import './App.css'
 
@@ -9,14 +9,12 @@ const API_URL = 'http://localhost:3001/api'
 function App() {
   const [scenarios, setScenarios] = useState<string[]>([])
   const [selectedScenario, setSelectedScenario] = useState<string>('')
+  const [timelineLength, setTimelineLength] = useState<Date[] | null>(null)
 
   // Data states
   const [workCenters, setWorkCenters] = useState<WorkCenter[]>([])
   const [originalOrders, setOriginalOrders] = useState<WorkOrder[]>([])
   const [optimizedOrders, setOptimizedOrders] = useState<WorkOrder[]>([])
-
-  // Raw Data for POSTing
-  const [rawData, setRawData] = useState<any>(null)
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,7 +38,6 @@ function App() {
     axios
       .get(`${API_URL}/scenarios/${selectedScenario}`)
       .then((res) => {
-        setRawData(res.data)
         setWorkCenters(res.data.workCenters)
         setOriginalOrders(res.data.workOrders)
         setOptimizedOrders([]) // Clear previous result
@@ -54,16 +51,47 @@ function App() {
 
   // 3. Run Reflow
   const handleReflow = () => {
-    if (!rawData) return
+    if (!selectedScenario) return
     setLoading(true)
     axios
-      .post(`${API_URL}/reflow`, rawData)
+      .post(`${API_URL}/reflow`)
       .then((res) => {
         setOptimizedOrders(res.data.updatedWorkOrders)
         setLoading(false)
       })
       .catch((err) => {
         setError('Reflow failed: ' + err.response?.data?.error || err.message)
+        setLoading(false)
+      })
+  }
+
+  // 4. Regenerate Data
+  const handleRegenerate = () => {
+    setLoading(true)
+    setError(null)
+    axios
+      .post(`${API_URL}/regenerate`)
+      .then(() => {
+        // Reload scenario list
+        return axios.get(`${API_URL}/scenarios`)
+      })
+      .then((res) => {
+        setScenarios(res.data)
+        // Reload current scenario if one is selected
+        if (selectedScenario) {
+          return axios.get(`${API_URL}/scenarios/${selectedScenario}`)
+        }
+      })
+      .then((res) => {
+        if (res) {
+          setWorkCenters(res.data.workCenters)
+          setOriginalOrders(res.data.workOrders)
+          setOptimizedOrders([])
+        }
+        setLoading(false)
+      })
+      .catch((err) => {
+        setError('Regenerate failed: ' + err.response?.data?.error || err.message)
         setLoading(false)
       })
   }
@@ -83,16 +111,32 @@ function App() {
           ))}
         </select>
 
-        <button onClick={handleReflow} disabled={loading || !rawData}>
+        <button onClick={handleReflow} disabled={loading || !selectedScenario}>
           {loading ? 'Processing...' : 'Run Optimization'}
+        </button>
+
+        <button onClick={handleRegenerate} disabled={loading}>
+          Regenerate Data
         </button>
       </div>
 
-      <Timeline title="Original Request (Unsorted / Invalid)" workCenters={workCenters} workOrders={originalOrders} />
-
       {optimizedOrders.length > 0 && (
-        <Timeline title="Optimized Schedule (Reflowed)" workCenters={workCenters} workOrders={optimizedOrders} />
+        <Timeline
+          timelineLength={timelineLength}
+          // setTimelineLength={setTimelineLength}
+          title="Optimized Schedule (Sorted and Reflowed)"
+          workCenters={workCenters}
+          workOrders={optimizedOrders}
+        />
       )}
+
+      <Timeline
+        // timelineLength={timelineLength}
+        setTimelineLength={setTimelineLength}
+        title="Original Work Items (Unsorted)"
+        workCenters={workCenters}
+        workOrders={originalOrders}
+      />
     </div>
   )
 }

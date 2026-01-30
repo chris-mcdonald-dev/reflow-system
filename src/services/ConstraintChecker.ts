@@ -46,20 +46,21 @@ export class ConstraintChecker {
    * Also checks for infinite loops (circular dependencies).
    */
   public getTopologicalSort(workOrders: WorkOrder[]): WorkOrder[] {
-    const visited = new Set<string>()
-    const tempVisited = new Set<string>() // For cycle detection
+    const visitedRoots = new Set<string>()
+    const visitedCurrentPathNodes = new Set<string>() // For cycle detection
     const sorted: WorkOrder[] = []
     const orderMap = new Map(workOrders.map((wo) => [wo.docId, wo]))
 
     const visit = (order: WorkOrder) => {
-      if (tempVisited.has(order.docId)) {
+      if (visitedCurrentPathNodes.has(order.docId)) {
         throw new Error(`Circular dependency detected involving WorkOrder ${order.docId}`)
       }
-      if (visited.has(order.docId)) {
+      if (visitedRoots.has(order.docId)) {
         return
       }
 
-      tempVisited.add(order.docId)
+      // Mark node as visited just within current path
+      visitedCurrentPathNodes.add(order.docId)
 
       for (const parentId of order.data.dependsOnWorkOrderIds) {
         const parent = orderMap.get(parentId)
@@ -68,13 +69,13 @@ export class ConstraintChecker {
         }
       }
 
-      tempVisited.delete(order.docId)
-      visited.add(order.docId)
+      visitedCurrentPathNodes.delete(order.docId)
+      visitedRoots.add(order.docId)
       sorted.push(order)
     }
 
     workOrders.forEach((order) => {
-      if (!visited.has(order.docId)) {
+      if (!visitedRoots.has(order.docId)) {
         visit(order)
       }
     })
