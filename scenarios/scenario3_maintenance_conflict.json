@@ -1,0 +1,36 @@
+{
+  "workOrders": [
+    {
+      "docId": "WO-MAINT-1",
+      "docType": "workOrder",
+      "data": {
+        "workOrderNumber": "WO-MAINT-1",
+        "manufacturingOrderId": "MO-303",
+        "workCenterId": "WC-MIX-1",
+        "startDate": "2023-10-11T11:00:00.000Z",
+        "endDate": "",
+        "durationMinutes": 120,
+        "isMaintenance": false,
+        "dependsOnWorkOrderIds": []
+      }
+    }
+  ],
+  "workCenters": [
+    {
+      "docId": "WC-MIX-1",
+      "docType": "workCenter",
+      "data": {
+        "name": "Mixer 1",
+        "shifts": [{ "dayOfWeek": 3, "startHour": 8, "endHour": 16 }],
+        "maintenanceWindows": [
+          {
+            "startDate": "2023-10-11T12:00:00.000Z",
+            "endDate": "2023-10-11T14:00:00.000Z",
+            "reason": "Urgent Repair"
+          }
+        ]
+      }
+    }
+  ],
+  "manufacturingOrders": []
+}

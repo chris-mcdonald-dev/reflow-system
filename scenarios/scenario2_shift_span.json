@@ -1,0 +1,33 @@
+{
+  "workOrders": [
+    {
+      "docId": "WO-SHIFT-1",
+      "docType": "workOrder",
+      "data": {
+        "workOrderNumber": "WO-SHIFT-1",
+        "manufacturingOrderId": "MO-202",
+        "workCenterId": "WC-CNC-1",
+        "startDate": "2023-10-09T15:00:00.000Z",
+        "endDate": "",
+        "durationMinutes": 180,
+        "isMaintenance": false,
+        "dependsOnWorkOrderIds": []
+      }
+    }
+  ],
+  "workCenters": [
+    {
+      "docId": "WC-CNC-1",
+      "docType": "workCenter",
+      "data": {
+        "name": "CNC Machine 1",
+        "shifts": [
+          { "dayOfWeek": 1, "startHour": 8, "endHour": 17 },
+          { "dayOfWeek": 2, "startHour": 8, "endHour": 17 }
+        ],
+        "maintenanceWindows": []
+      }
+    }
+  ],
+  "manufacturingOrders": []
+}

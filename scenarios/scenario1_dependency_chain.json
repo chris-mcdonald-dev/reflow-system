@@ -1,0 +1,85 @@
+{
+  "workOrders": [
+    {
+      "docId": "WO-1",
+      "docType": "workOrder",
+      "data": {
+        "workOrderNumber": "WO-1",
+        "manufacturingOrderId": "MO-101",
+        "workCenterId": "WC-EXT-1",
+        "startDate": "2023-10-09T08:00:00.000Z",
+        "endDate": "",
+        "durationMinutes": 120,
+        "isMaintenance": false,
+        "dependsOnWorkOrderIds": []
+      }
+    },
+    {
+      "docId": "WO-2",
+      "docType": "workOrder",
+      "data": {
+        "workOrderNumber": "WO-2",
+        "manufacturingOrderId": "MO-101",
+        "workCenterId": "WC-EXT-1",
+        "startDate": "2023-10-09T08:00:00.000Z",
+        "endDate": "",
+        "durationMinutes": 60,
+        "isMaintenance": false,
+        "dependsOnWorkOrderIds": ["WO-1"]
+      }
+    },
+    {
+      "docId": "WO-3",
+      "docType": "workOrder",
+      "data": {
+        "workOrderNumber": "WO-3",
+        "manufacturingOrderId": "MO-101",
+        "workCenterId": "WC-PACK-1",
+        "startDate": "2023-10-09T08:00:00.000Z",
+        "endDate": "",
+        "durationMinutes": 180,
+        "isMaintenance": false,
+        "dependsOnWorkOrderIds": ["WO-2"]
+      }
+    }
+  ],
+  "workCenters": [
+    {
+      "docId": "WC-EXT-1",
+      "docType": "workCenter",
+      "data": {
+        "name": "Extruder Line 1",
+        "shifts": [
+          { "dayOfWeek": 1, "startHour": 8, "endHour": 16 },
+          { "dayOfWeek": 2, "startHour": 8, "endHour": 16 },
+          { "dayOfWeek": 3, "startHour": 8, "endHour": 16 },
+          { "dayOfWeek": 4, "startHour": 8, "endHour": 16 },
+          { "dayOfWeek": 5, "startHour": 8, "endHour": 16 }
+        ],
+        "maintenanceWindows": []
+      }
+    },
+    {
+      "docId": "WC-PACK-1",
+      "docType": "workCenter",
+      "data": {
+        "name": "Packaging Line 1",
+        "shifts": [
+          { "dayOfWeek": 1, "startHour": 9, "endHour": 17 },
+          { "dayOfWeek": 2, "startHour": 9, "endHour": 17 },
+          { "dayOfWeek": 3, "startHour": 9, "endHour": 17 },
+          { "dayOfWeek": 4, "startHour": 9, "endHour": 17 },
+          { "dayOfWeek": 5, "startHour": 9, "endHour": 17 }
+        ],
+        "maintenanceWindows": [
+          {
+            "startDate": "2023-10-09T12:00:00.000Z",
+            "endDate": "2023-10-09T13:00:00.000Z",
+            "reason": "Lunch Break"
+          }
+        ]
+      }
+    }
+  ],
+  "manufacturingOrders": []
+}
